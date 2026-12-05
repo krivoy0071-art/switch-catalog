@@ -1,0 +1,98 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Игры Switch</title>
+<style>
+:root{--bg:#141518;--card:#1f2125;--line:#2e3137;--fg:#e8e8e8;--mut:#9aa0a6;--acc:#e60012;--acc2:#1e88e5;--ok:#4caf50}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 -apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#141518ee;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hrow{padding:10px 14px 6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header h1{font-size:18px;margin:0 8px 0 0}
+select{padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:14px}
+input[type=search]{flex:1;min-width:160px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:15px}
+.lang{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.lang span{padding:6px 10px;cursor:pointer;color:var(--mut);font-size:13px}.lang span.on{background:var(--acc2);color:#fff}
+.note{padding:0 14px 10px;color:#ffcc80;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:12px 14px 130px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;position:relative;transition:border-color .15s}
+.card.on{border-color:var(--acc2)}.card img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#2b2d31}
+.card .noimg{width:100%;aspect-ratio:1;background:#2b2d31;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:12px;text-align:center;padding:8px}
+.card .b{padding:8px}.card .n{font-weight:600;font-size:14px;line-height:1.25}.card .t{color:var(--mut);font-size:12px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .s{color:#cfd8dc;font-size:12px;margin-top:4px}.card .chk{position:absolute;top:8px;left:8px;width:24px;height:24px;border-radius:6px;background:#0008;border:2px solid #fff9;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+.card.on .chk{background:var(--acc2);border-color:var(--acc2)}
+.card .inf{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:#000a;border:1px solid #fff6;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.card .ru{position:absolute;left:8px;bottom:auto;top:38px;background:#2e7d32;color:#fff;font-size:10px;padding:2px 6px;border-radius:6px;font-weight:700}
+.dbox img{width:100%;max-height:220px;object-fit:cover;border-radius:8px;background:#2b2d31}.dbox h3{margin:10px 0 4px;font-size:17px}.dbox .meta{color:var(--mut);font-size:13px;margin-bottom:8px}.dbox .txt{white-space:pre-wrap;font-size:14px;line-height:1.45}
+footer{position:fixed;left:0;right:0;bottom:0;background:#1a1b1f;border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+footer .sum{flex:1;min-width:160px}button{padding:10px 14px;border-radius:8px;border:0;background:var(--acc2);color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+button.sec{background:#2b2d31;color:var(--fg)}textarea{width:100%;height:130px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:13px}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:14px;z-index:10}.modal.on{display:flex}
+.box{background:var(--card);border-radius:12px;padding:14px;max-width:520px;width:100%;max-height:92vh;overflow:auto}.box label{display:block;color:var(--mut);font-size:13px;margin:8px 0 4px}
+.box input[type=text],.box input[type=tel]{width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font-size:15px}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.hint{color:var(--mut);font-size:12px}
+.bar{height:6px;background:#2b2d31;border-radius:3px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--ok)}
+</style></head><body>
+<header><div class="hrow"><h1 id="h1"></h1><input id="q" type="search"><select id="card"></select><span id="cnt" class="hint"></span><div class="lang"><span data-l="ru">RU</span><span data-l="uz">UZ</span></div></div><div class="note" id="note"></div></header>
+<div class="grid" id="grid"></div>
+<footer><div class="sum"><div id="sum"></div><div class="bar" id="barw" style="display:none"><i id="bar"></i></div></div><button class="sec" id="bClear" onclick="clearAll()"></button><button id="bOrder" onclick="openOrder()"></button></footer>
+<div class="modal" id="dm" onclick="if(event.target===this)this.classList.remove('on')"><div class="box dbox"><div id="dmc"></div><div class="row"><button id="dmSel" onclick="dmToggle()"></button><button class="sec" onclick="document.getElementById('dm').classList.remove('on')" id="dmClose"></button></div></div></div>
+<div class="modal" id="m"><div class="box"><b id="mTitle"></b>
+<label id="lWho"></label><input type="text" id="who"><label id="lPhone"></label><input type="tel" id="phone">
+<label id="lList"></label><textarea id="txt" readonly></textarea>
+<div class="row"><button id="bTg" onclick="sendTg()"></button><button class="sec" id="bCopy" onclick="copyTxt()"></button><button class="sec" id="bClose" onclick="document.getElementById('m').classList.remove('on')"></button></div>
+<div class="hint" id="mHint" style="margin-top:8px"></div></div></div>
+<script src="games.js?v=c1ad26943c"></script>
+<script>
+const DATA=window.DATA||[]; const CFG={"client": {"id": "", "name": "", "phone": "", "label": "", "card": 64}, "preset": true, "tg": "AlexXxRa", "emunand": 8, "factor": 0.93, "lang": "ru"}; const sel=new Set(); const grid=document.getElementById('grid');
+const CL=CFG.client||{}; const EMU=+CFG.emunand||8, FMT=+CFG.factor||0.93;
+const L={
+ ru:{title:'Игры Switch',q:'Поиск…',cardNone:'Карта: не указана',card:'Карта {0} ГБ',games:'{0} игр',none:'Ничего не выбрано',sel:'Выбрано: {0} игр, ~{1}',nofit:' — не влезает на карту (доступно ~{0})',left:' · свободно останется ~{0}',
+  clear:'Сбросить',order:'Оформить заказ',mTitle:'Заказ',who:'Ваше имя',phone:'Телефон',whoPh:'например, Алексей',list:'Список',tg:'Отправить в Telegram',copy:'Скопировать',close:'Закрыть',
+  hint:'Нажмите «Отправить в Telegram» — откроется чат с мастером с готовым сообщением, останется нажать «Отправить». Если не открылось — «Скопировать» и вставьте текст в чат.',first:'Сначала отметьте игры',copied:'Скопировано',gb:'ГБ',ru:'на русском',noru:'без русского',players:'игроков',descNo:'Описания пока нет.',add:'Добавить в заказ',rem:'Убрать из заказа',year:'год',
+  note:'Учтите: ~7% объёма карты уходит на форматирование и ещё 8 ГБ занимает emuNAND. Для игр на карте {0} ГБ доступно ~{1}.',noteNone:'Учтите: ~7% объёма карты уходит на форматирование и ещё 8 ГБ занимает emuNAND. Выберите объём карты, чтобы видеть, что поместится.'},
+ uz:{title:'Switch o‘yinlari',q:'Qidiruv…',cardNone:'Karta: ko‘rsatilmagan',card:'Karta {0} GB',games:'{0} ta o‘yin',none:'Hech narsa tanlanmagan',sel:'Tanlandi: {0} ta o‘yin, ~{1}',nofit:' — kartaga sig‘maydi (mavjud ~{0})',left:' · bo‘sh qoladi ~{0}',
+  clear:'Tozalash',order:'Buyurtma berish',mTitle:'Buyurtma',who:'Ismingiz',phone:'Telefon',whoPh:'masalan, Aziz',list:'Ro‘yxat',tg:'Telegramga yuborish',copy:'Nusxalash',close:'Yopish',
+  hint:'«Telegramga yuborish» — usta bilan chat tayyor xabar bilan ochiladi, «Yuborish» tugmasini bosing. Ochilmasa — «Nusxalash» va matnni chatga joylang.',first:'Avval o‘yinlarni belgilang',copied:'Nusxalandi',gb:'GB',ru:'rus tilida',noru:'rus tili yo‘q',players:'o‘yinchi',descNo:'Tavsif hali yo‘q.',add:'Buyurtmaga qo‘shish',rem:'Buyurtmadan olib tashlash',year:'yil',
+  note:'Eslatma: karta hajmining ~7% formatlashga, yana 8 GB emuNAND uchun ketadi. {0} GB kartada o‘yinlar uchun ~{1} mavjud.',noteNone:'Eslatma: karta hajmining ~7% formatlashga, yana 8 GB emuNAND uchun ketadi. Nima sig‘ishini ko‘rish uchun karta hajmini tanlang.'}};
+let DEV=(CL.label||'').trim(); let CARD=+CL.card||0;
+let lang=localStorage.getItem('lang')||CFG.lang||'ru'; if(!L[lang]) lang='ru';
+const T=(k,...a)=>L[lang][k].replace(/\{(\d)\}/g,(m,i)=>a[i]);
+function fmt(x){return x.toFixed(1).replace('.',lang==='ru'?',':'.')+' '+T('gb')}
+function cap(){const v=+document.getElementById('card').value;return v?Math.max(0,v*FMT-EMU):0;}
+function setLang(l){lang=l;localStorage.setItem('lang',l);document.documentElement.lang=l;
+ document.querySelectorAll('.lang span').forEach(s=>s.classList.toggle('on',s.dataset.l===l));
+ document.getElementById('h1').textContent=DEV?(DEV+(CARD&&!DEV.includes(String(CARD))?' · '+CARD+' '+T('gb'):'')):T('title'); document.title=document.getElementById('h1').textContent;
+ document.getElementById('card').style.display=(CARD&&!CFG.preset)?'none':'';
+ document.getElementById('q').placeholder=T('q');
+ const sl=document.getElementById('card'),cur=sl.value;sl.innerHTML='';[[0,T('cardNone')],[64],[128],[256],[512],[1024]].forEach(o=>{const e=document.createElement('option');e.value=o[0];e.textContent=o[1]||T('card',o[0]);sl.appendChild(e);});
+ if(CARD&&![...sl.options].some(o=>+o.value===CARD)){const e=document.createElement('option');e.value=CARD;e.textContent=T('card',CARD);sl.appendChild(e);} sl.value=cur||String(CARD||0);
+ ['bClear','bOrder','bTg','bCopy','bClose'].forEach((id,i)=>document.getElementById(id).textContent=T(['clear','order','tg','copy','close'][i]));
+ document.getElementById('mTitle').textContent=T('mTitle');document.getElementById('lWho').textContent=T('who');document.getElementById('who').placeholder=T('whoPh');document.getElementById('lPhone').textContent=T('phone');document.getElementById('lList').textContent=T('list');document.getElementById('mHint').textContent=T('hint');
+ render();upd();}
+function render(){const q=document.getElementById('q').value.trim().toLowerCase();grid.innerHTML='';let shown=0;
+ for(const g of DATA){ if(q && !(g.n.toLowerCase().includes(q)||g.t.toLowerCase().includes(q)||g.r.toLowerCase().includes(q))) continue; shown++;
+  const d=document.createElement('div');d.className='card'+(sel.has(g.id)?' on':'');d.onclick=()=>{sel.has(g.id)?sel.delete(g.id):sel.add(g.id);d.classList.toggle('on');d.querySelector('.chk').textContent=sel.has(g.id)?'✓':'';upd();};
+  d.innerHTML=(g.img?'<img loading="lazy" src="'+g.img+'" alt="">':'<div class="noimg">'+g.n+'</div>')+'<div class="chk">'+(sel.has(g.id)?'✓':'')+'</div>'+(g.ru===true?'<div class="ru">RU</div>':'')+(g.nc?'<div class="ru" style="background:#8a6d00;top:68px">!</div>':'')+'<div class="inf" data-i="'+g.id+'">i</div><div class="b"><div class="n">'+g.n+'</div>'+(lang==='ru'&&g.r?'<div class="t">'+g.r+'</div>':(g.t?'<div class="t">'+g.t+'</div>':''))+'<div class="s">~'+fmt(g.gb)+(g.dlc?' · DLC: '+g.dlc:'')+'</div></div>';
+  d.querySelector('.inf').onclick=ev=>{ev.stopPropagation();openInfo(g);};
+  grid.appendChild(d);} document.getElementById('cnt').textContent=T('games',shown); }
+function upd(){let gb=0;for(const g of DATA) if(sel.has(g.id)) gb+=g.gb; const c=cap(); const v=+document.getElementById('card').value;
+ let t=sel.size?T('sel',sel.size,fmt(gb)):T('none'); const s=document.getElementById('sum'); s.style.color='';
+ const bw=document.getElementById('barw'),b=document.getElementById('bar');
+ if(c&&sel.size){ if(gb>c){t+=T('nofit',fmt(c));s.style.color='#ff6b6b';} else t+=T('left',fmt(c-gb)); bw.style.display='';b.style.width=Math.min(100,gb/c*100)+'%';b.style.background=gb>c?'#f44336':(gb/c>0.9?'#ff9800':'#4caf50'); } else bw.style.display='none';
+ s.textContent=t; document.getElementById('note').textContent=v?T('note',v,fmt(c)):T('noteNone');}
+document.getElementById('card').addEventListener('change',upd);
+let infoG=null;
+function openInfo(g){infoG=g;const meta=[g.cat?g.cat.replace(/\|/g,', '):'',g.pl?T('players')+': '+g.pl:'',g.rel?g.rel+' '+T('year'):'',g.ru===true?'✅ '+T('ru'):(g.ru===false?'⛔ '+T('noru'):''),'~'+fmt(g.gb)].filter(Boolean).join(' · ');
+ document.getElementById('dmc').innerHTML=(g.img?'<img src="'+g.img+'" alt="">':'')+'<h3>'+g.n+'</h3>'+(g.r&&lang==='ru'?'<div class="meta">'+g.r+'</div>':'')+'<div class="meta">'+meta+'</div>'+(g.nc?'<div class="txt" style="background:#3a3410;border-radius:8px;padding:8px;margin-bottom:8px">⚠ '+g.nc.replace(/</g,'&lt;')+'</div>':'')+'<div class="txt">'+(g.d?g.d.replace(/</g,'&lt;'):T('descNo'))+'</div>';
+ document.getElementById('dmSel').textContent=sel.has(g.id)?T('rem'):T('add');document.getElementById('dmClose').textContent=T('close');document.getElementById('dm').classList.add('on');}
+function dmToggle(){if(!infoG)return;sel.has(infoG.id)?sel.delete(infoG.id):sel.add(infoG.id);document.getElementById('dm').classList.remove('on');render();upd();}
+function clearAll(){sel.clear();render();upd();}
+function orderText(){const who=document.getElementById('who').value.trim(),ph=document.getElementById('phone').value.trim();const cv=+document.getElementById('card').value;let gb=0,i=0,lines=[];for(const g of DATA) if(sel.has(g.id)){i++;gb+=g.gb;lines.push(i+'. '+g.n+' — ~'+g.gb.toFixed(1).replace('.',',')+' ГБ');}
+ return 'Заказ Switch'+(DEV?': '+DEV:'')+'\n'+(who||ph?'Клиент: '+[who,ph].filter(Boolean).join(' ')+'\n':'')+(CL.id?'Код клиента: '+CL.id+'\n':'')+(cv?'Карта: '+cv+' ГБ\n':'')+lines.join('\n')+'\nИтого: '+i+' игр, ~'+gb.toFixed(1).replace('.',',')+' ГБ\nКод: '+[...sel].join(',');}
+function openOrder(){if(!sel.size){alert(T('first'));return;}document.getElementById('txt').value=orderText();document.getElementById('m').classList.add('on');}
+['who','phone'].forEach(id=>document.getElementById(id).addEventListener('input',()=>document.getElementById('txt').value=orderText()));
+function copyTxt(){const t=document.getElementById('txt');t.select();navigator.clipboard?navigator.clipboard.writeText(t.value):document.execCommand('copy');alert(T('copied'));}
+function sendTg(){const t=encodeURIComponent(orderText());const u=(CFG.tg||'').replace(/^@/,'');
+ location.href=u?('https://t.me/'+u+'?text='+t):('https://t.me/share/url?url='+encodeURIComponent('Заказ игр Switch')+'&text='+t);}
+document.querySelectorAll('.lang span').forEach(s=>s.onclick=()=>setLang(s.dataset.l));
+document.getElementById('q').addEventListener('input',render);
+if(CL.name) document.getElementById('who').value=CL.name; if(CL.phone) document.getElementById('phone').value=CL.phone;
+setLang(lang);
+</script></body></html>
