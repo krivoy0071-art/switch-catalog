@@ -1,0 +1,109 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Каталог игр</title>
+<style>
+:root{--bg:#141518;--card:#1f2125;--line:#2e3137;--fg:#e8e8e8;--mut:#9aa0a6;--acc2:#1e88e5;--ok:#4caf50}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 -apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#141518ee;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hrow{padding:10px 14px 6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header h1{font-size:18px;margin:0 8px 0 0}
+select{padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:14px}
+input[type=search]{flex:1;min-width:160px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:15px}
+.lang{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.lang span{padding:6px 10px;cursor:pointer;color:var(--mut);font-size:13px}.lang span.on{background:var(--acc2);color:#fff}
+.note{padding:0 14px 10px;color:#ffcc80;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:12px 14px 130px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;position:relative;transition:border-color .15s}
+.card.on{border-color:var(--acc2)}.card img{width:100%;aspect-ratio:var(--ar);object-fit:cover;display:block;background:#2b2d31}
+.card .noimg{width:100%;aspect-ratio:var(--ar);background:#2b2d31;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:12px;text-align:center;padding:8px}
+.card .b{padding:8px}.card .n{font-weight:600;font-size:14px;line-height:1.25}.card .t{color:var(--mut);font-size:12px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .s{color:#cfd8dc;font-size:12px;margin-top:4px}.card .chk{position:absolute;top:8px;left:8px;width:24px;height:24px;border-radius:6px;background:#0008;border:2px solid #fff9;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+.card.on .chk{background:var(--acc2);border-color:var(--acc2)}
+.card .inf{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:#000a;border:1px solid #fff6;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.card .ru{position:absolute;left:8px;bottom:auto;top:38px;background:#2e7d32;color:#fff;font-size:10px;padding:2px 6px;border-radius:6px;font-weight:700}
+.dbox img{width:100%;max-height:220px;object-fit:cover;border-radius:8px;background:#2b2d31}.dbox h3{margin:10px 0 4px;font-size:17px}.dbox .meta{color:var(--mut);font-size:13px;margin-bottom:8px}.dbox .txt{white-space:pre-wrap;font-size:14px;line-height:1.45}
+footer{position:fixed;left:0;right:0;bottom:0;background:#1a1b1f;border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+footer .sum{flex:1;min-width:160px}button{padding:10px 14px;border-radius:8px;border:0;background:var(--acc2);color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+button.sec{background:#2b2d31;color:var(--fg)}textarea{width:100%;height:130px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:13px}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:14px;z-index:10}.modal.on{display:flex}
+.box{background:var(--card);border-radius:12px;padding:14px;max-width:520px;width:100%;max-height:92vh;overflow:auto}.box label{display:block;color:var(--mut);font-size:13px;margin:8px 0 4px}
+.box input[type=text],.box input[type=tel]{width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font-size:15px}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.hint{color:var(--mut);font-size:12px}
+.bar{height:6px;background:#2b2d31;border-radius:3px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--ok)}
+</style></head><body>
+<header><div class="hrow"><h1 id="h1"></h1><input id="q" type="search"><select id="card"></select><span id="cnt" class="hint"></span><div class="lang"><span data-l="ru">RU</span><span data-l="uz">UZ</span></div></div><div class="note" id="note"></div></header>
+<div class="grid" id="grid"></div>
+<footer><div class="sum"><div id="sum"></div><div class="bar" id="barw" style="display:none"><i id="bar"></i></div></div><button class="sec" id="bClear" onclick="clearAll()"></button><button id="bOrder" onclick="openOrder()"></button></footer>
+<div class="modal" id="dm" onclick="if(event.target===this)this.classList.remove('on')"><div class="box dbox"><div id="dmc"></div><div class="row"><button id="dmSel" onclick="dmToggle()"></button><button class="sec" onclick="document.getElementById('dm').classList.remove('on')" id="dmClose"></button></div></div></div>
+<div class="modal" id="m"><div class="box"><b id="mTitle"></b>
+<label id="lList"></label><textarea id="txt" readonly></textarea>
+<div class="row"><button id="bTg" onclick="sendTg()"></button><button class="sec" id="bCopy" onclick="copyTxt()"></button><button class="sec" id="bClose" onclick="document.getElementById('m').classList.remove('on')"></button></div>
+<div class="hint" id="mHint" style="margin-top:8px"></div></div></div>
+<script src="games.js?v=54a759fbf2"></script>
+<script>
+const DATA=window.DATA||[]; const CFG={"client": {"id": "", "name": "", "phone": "", "label": "", "card": 1000}, "tg": "AlexXxRa", "emunand": 0, "factor": 0.93, "lang": "ru", "platform": "xbox360", "title": "Игры Xbox 360", "unit": "жёсткий диск", "unit_uz": "qattiq disk", "sizes": [120, 250, 320, 500, 1000, 2000], "hdd": {"sys": 5.115674624, "cluster": 16384, "rpct": 3.0, "rmin": 5.0}, "preset": true}; const sel=new Set(); const grid=document.getElementById('grid');
+const CL=CFG.client||{}; const EMU=+CFG.emunand||0, FMT=+CFG.factor||0.93, SIZES=CFG.sizes||[64,128,256,512,1024];
+document.documentElement.style.setProperty('--ar', CFG.platform==='switch'?'1':'3/4');
+const PT={switch:{ru:'Switch',uz:'Switch'},xbox360:{ru:'Xbox 360',uz:'Xbox 360'},ps2:{ru:'PS2',uz:'PS2'}}[CFG.platform]||{ru:CFG.title,uz:CFG.title};
+const UNIT={ru:CFG.unit||'носитель',uz:CFG.unit_uz||CFG.unit||'disk'};
+const L={
+ ru:{title:'Игры '+PT.ru,q:'Поиск…',cardNone:'Объём: не указан',card:'{0} ГБ',games:'{0} игр',none:'Ничего не выбрано',sel:'Выбрано игр: {0}, ~{1}',nofit:' — не влезает (доступно ~{0})',left:' · свободно останется ~{0}',
+  dlcs:'Дополнения (DLC) в комплекте',clear:'Сбросить',order:'Оформить заказ',mTitle:'Заказ',who:'Ваше имя',phone:'Телефон',whoPh:'например, Алексей',list:'Список',tg:'Отправить в Telegram',copy:'Скопировать',close:'Закрыть',
+  hint:'Нажмите «Отправить в Telegram» — откроется чат с мастером с готовым сообщением, останется нажать «Отправить». Если не открылось — «Скопировать» и вставьте текст в чат.',first:'Сначала отметьте игры',copied:'Скопировано',gb:'ГБ',ru:'на русском',noru:'без русского',rufull:'полностью на русском',rusub:'русские субтитры',ruvoice:'русская озвучка',rusub_s:'RU суб',ruvoice_s:'RU озв',players:'игроков',descNo:'Описания пока нет.',add:'Добавить в заказ',rem:'Убрать из заказа',year:'год',
+  note:'Учтите: ~7% объёма уходит на форматирование'+(EMU?' и ещё '+EMU+' ГБ занимает emuNAND':'')+'. Для игр на {0} ГБ доступно ~{1}.',noteH:'Диск {0} ГБ: ~{2} занимает система Xbox, ~{3} оставляем свободными под сохранения, обновления и обложки Aurora. Под игры — ~{1}. Размер у каждой игры уже с DLC и обновлениями.',noteHNone:'Выберите объём жёсткого диска — будет видно, сколько игр поместится. ~5 ГБ диска занимает система Xbox, и ещё ~3% оставляем под сохранения и обложки. Размер у каждой игры уже с DLC и обновлениями.',noteNone:'Учтите: ~7% объёма уходит на форматирование'+(EMU?' и ещё '+EMU+' ГБ занимает emuNAND':'')+'. Выберите объём, чтобы видеть, что поместится.'},
+ uz:{title:PT.uz+' o‘yinlari',q:'Qidiruv…',cardNone:'Hajm: ko‘rsatilmagan',card:'{0} GB',games:'{0} ta o‘yin',none:'Hech narsa tanlanmagan',sel:'Tanlandi: {0} ta o‘yin, ~{1}',nofit:' — sig‘maydi (mavjud ~{0})',left:' · bo‘sh qoladi ~{0}',
+  dlcs:'Qo‘shimchalar (DLC) to‘plamda',clear:'Tozalash',order:'Buyurtma berish',mTitle:'Buyurtma',who:'Ismingiz',phone:'Telefon',whoPh:'masalan, Aziz',list:'Ro‘yxat',tg:'Telegramga yuborish',copy:'Nusxalash',close:'Yopish',
+  hint:'«Telegramga yuborish» — usta bilan chat tayyor xabar bilan ochiladi, «Yuborish» tugmasini bosing. Ochilmasa — «Nusxalash» va matnni chatga joylang.',first:'Avval o‘yinlarni belgilang',copied:'Nusxalandi',gb:'GB',ru:'rus tilida',noru:'rus tili yo‘q',rufull:'to‘liq rus tilida',rusub:'rus tilida subtitrlar',ruvoice:'rus tilida ovoz',rusub_s:'RU sub',ruvoice_s:'RU ovoz',players:'o‘yinchi',descNo:'Tavsif hali yo‘q.',add:'Buyurtmaga qo‘shish',rem:'Buyurtmadan olib tashlash',year:'yil',
+  note:'Eslatma: hajmning ~7% formatlashga'+(EMU?', yana '+EMU+' GB emuNAND uchun':'')+' ketadi. {0} GB da o‘yinlar uchun ~{1} mavjud.',noteH:'{0} GB disk: ~{2} Xbox tizimi egallaydi, ~{3} saqlanishlar, yangilanishlar va Aurora muqovalari uchun bo‘sh qoldiriladi. O‘yinlar uchun — ~{1}. Har bir o‘yin hajmi DLC va yangilanishlar bilan.',noteHNone:'Qattiq disk hajmini tanlang — qancha o‘yin sig‘ishi ko‘rinadi. Diskning ~5 GB ni Xbox tizimi egallaydi, yana ~3% saqlanishlar va muqovalar uchun qoldiriladi. Har bir o‘yin hajmi DLC va yangilanishlar bilan.',noteNone:'Eslatma: hajmning ~7% formatlashga'+(EMU?', yana '+EMU+' GB emuNAND uchun':'')+' ketadi. Nima sig‘ishini ko‘rish uchun hajmni tanlang.'}};
+let DEV=(CL.label||'').trim(); let CARD=+CL.card||0;
+let lang=localStorage.getItem('lang')||CFG.lang||'ru'; if(!L[lang]) lang='ru';
+const T=(k,...a)=>L[lang][k].replace(/\{(\d)\}/g,(m,i)=>a[i]);
+function fmt(x){return x.toFixed(1).replace('.',lang==='ru'?',':'.')+' '+T('gb')}
+// жёсткий диск Xbox 360: «500 ГБ» на коробке = 500 107 862 016 байт (стандарт IDEMA); первые ~5,1 ГБ — служебные разделы
+// Xbox (кэш, система), под игры — раздел Data (FATX, кластер 16 КБ); часть места оставляем под сохранения, TU и обложки
+const HDD=CFG.hdd||null;
+function hddBytes(v){return v>=50?(97696368+1953504*(v-50))*512:v*1e9;}
+function hddData(v){const d=hddBytes(v)-HDD.sys*1e9;return (d-d/HDD.cluster*4)/1e9;}
+function hddRes(v){return Math.max(HDD.rmin,hddData(v)*HDD.rpct/100);}
+function hddSys(v){return hddBytes(v)/1e9-hddData(v);}
+function cap(){const v=+document.getElementById('card').value;if(!v)return 0;if(HDD)return Math.max(0,hddData(v)-hddRes(v));return Math.max(0,v*FMT-EMU);}
+function setLang(l){lang=l;localStorage.setItem('lang',l);document.documentElement.lang=l;
+ document.querySelectorAll('.lang span').forEach(s=>s.classList.toggle('on',s.dataset.l===l));
+ document.getElementById('h1').textContent=DEV?(DEV+(CARD&&!DEV.includes(String(CARD))?' · '+CARD+' '+T('gb'):'')):T('title'); document.title=document.getElementById('h1').textContent;
+ document.getElementById('card').style.display=(CARD&&!CFG.preset)?'none':'';
+ document.getElementById('q').placeholder=T('q');
+ const sl=document.getElementById('card'),cur=sl.value;sl.innerHTML='';[[0,T('cardNone')]].concat(SIZES.map(s=>[s])).forEach(o=>{const e=document.createElement('option');e.value=o[0];e.textContent=o[1]||(UNIT[lang]+' '+T('card',o[0]));sl.appendChild(e);});
+ if(CARD&&![...sl.options].some(o=>+o.value===CARD)){const e=document.createElement('option');e.value=CARD;e.textContent=UNIT[lang]+' '+T('card',CARD);sl.appendChild(e);} sl.value=cur||String(CARD||0);
+ ['bClear','bOrder','bTg','bCopy','bClose'].forEach((id,i)=>document.getElementById(id).textContent=T(['clear','order','tg','copy','close'][i]));
+ document.getElementById('mTitle').textContent=T('mTitle');document.getElementById('lList').textContent=T('list');document.getElementById('mHint').textContent=T('hint');
+ render();upd();}
+function render(){const q=document.getElementById('q').value.trim().toLowerCase();grid.innerHTML='';let shown=0;
+ for(const g of DATA){ if(q && !(g.n.toLowerCase().includes(q)||g.t.toLowerCase().includes(q)||g.r.toLowerCase().includes(q))) continue; shown++;
+  const d=document.createElement('div');d.className='card'+(sel.has(g.id)?' on':'');d.onclick=()=>{sel.has(g.id)?sel.delete(g.id):sel.add(g.id);d.classList.toggle('on');d.querySelector('.chk').textContent=sel.has(g.id)?'✓':'';upd();};
+  d.innerHTML=(g.img?'<img loading="lazy" src="'+g.img+'" alt="">':'<div class="noimg">'+g.n+'</div>')+'<div class="chk">'+(sel.has(g.id)?'✓':'')+'</div>'+(g.ru===true?'<div class="ru">'+(g.rk==='sub'?T('rusub_s'):g.rk==='voice'?T('ruvoice_s'):'RU')+'</div>':'')+(g.d?'<div class="inf" data-i="'+g.id+'">i</div>':'')+'<div class="b"><div class="n">'+g.n+'</div>'+(lang==='ru'&&g.r?'<div class="t">'+g.r+'</div>':(g.t&&g.t!==g.n?'<div class="t">'+g.t+'</div>':''))+'<div class="s">~'+fmt(g.gb)+(g.x?' · '+g.x:'')+'</div></div>';
+  const inf=d.querySelector('.inf'); if(inf) inf.onclick=ev=>{ev.stopPropagation();openInfo(g);};
+  grid.appendChild(d);} document.getElementById('cnt').textContent=T('games',shown); }
+function upd(){let gb=0;for(const g of DATA) if(sel.has(g.id)) gb+=g.gb; const c=cap(); const v=+document.getElementById('card').value;
+ let t=sel.size?T('sel',sel.size,fmt(gb)):T('none'); const s=document.getElementById('sum'); s.style.color='';
+ const bw=document.getElementById('barw'),b=document.getElementById('bar');
+ if(c&&sel.size){ if(gb>c){t+=T('nofit',fmt(c));s.style.color='#ff6b6b';} else t+=T('left',fmt(c-gb)); bw.style.display='';b.style.width=Math.min(100,gb/c*100)+'%';b.style.background=gb>c?'#f44336':(gb/c>0.9?'#ff9800':'#4caf50'); } else bw.style.display='none';
+ s.textContent=t; document.getElementById('note').textContent=HDD?(v?T('noteH',v,fmt(c),fmt(hddSys(v)),fmt(hddRes(v))):T('noteHNone')):(v?T('note',v,fmt(c)):T('noteNone'));}
+document.getElementById('card').addEventListener('change',upd);
+let infoG=null;
+function openInfo(g){infoG=g;const meta=[g.cat?g.cat.replace(/\|/g,', '):'',g.pl?T('players')+': '+g.pl:'',g.rel?g.rel+' '+T('year'):'',g.ru===true?'✅ '+T(g.rk==='sub'?'rusub':g.rk==='voice'?'ruvoice':g.rk==='full'?'rufull':'ru'):(g.ru===false?'⛔ '+T('noru'):''),'~'+fmt(g.gb)].filter(Boolean).join(' · ');
+ document.getElementById('dmc').innerHTML=(g.img?'<img src="'+g.img+'" alt="">':'')+'<h3>'+g.n+'</h3>'+(g.r&&lang==='ru'?'<div class="meta">'+g.r+'</div>':'')+'<div class="meta">'+meta+'</div>'+((g.dlc||[]).length?'<div class="meta"><b>'+T('dlcs')+':</b> '+g.dlc.map(x=>String(x).replace(/</g,'&lt;')).join(' · ')+'</div>':'')+'<div class="txt">'+(g.d?g.d.replace(/</g,'&lt;'):T('descNo'))+'</div>';
+ document.getElementById('dmSel').textContent=sel.has(g.id)?T('rem'):T('add');document.getElementById('dmClose').textContent=T('close');document.getElementById('dm').classList.add('on');}
+function dmToggle(){if(!infoG)return;sel.has(infoG.id)?sel.delete(infoG.id):sel.add(infoG.id);document.getElementById('dm').classList.remove('on');render();upd();}
+function clearAll(){sel.clear();render();upd();}
+// без имени и телефона: заказ уходит в чат с мастером, там и так видно, кто прислал.
+// Telegram берёт в сообщение до ~4000 знаков — для большого заказа оставляем только коды (мастеру их хватает)
+function orderText(){const cv=+document.getElementById('card').value;let gb=0,i=0,lines=[];for(const g of DATA) if(sel.has(g.id)){i++;gb+=g.gb;lines.push(i+'. '+g.n);}
+ const head='Заказ '+PT.ru+(DEV?': '+DEV:'')+'\n'+(cv?(HDD?'Жёсткий диск: ':'Объём: ')+cv+' ГБ\n':'');
+ const tail='\nИтого: '+i+' игр, ~'+gb.toFixed(1).replace('.',',')+' ГБ\nКод: '+[...sel].join(',');
+ const full=head+lines.join('\n')+tail; return full.length<3800?full:head+'(список длинный — игры по кодам ниже)'+tail;}
+function openOrder(){if(!sel.size){alert(T('first'));return;}document.getElementById('txt').value=orderText();document.getElementById('m').classList.add('on');}
+function copyTxt(){const t=document.getElementById('txt');t.select();navigator.clipboard?navigator.clipboard.writeText(t.value):document.execCommand('copy');alert(T('copied'));}
+function sendTg(){const t=encodeURIComponent(orderText());const u=(CFG.tg||'').replace(/^@/,'');
+ location.href=u?('https://t.me/'+u+'?text='+t):('https://t.me/share/url?url='+encodeURIComponent('Заказ игр '+PT.ru)+'&text='+t);}
+document.querySelectorAll('.lang span').forEach(s=>s.onclick=()=>setLang(s.dataset.l));
+document.getElementById('q').addEventListener('input',render);
+setLang(lang);
+</script></body></html>
